@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONE MILLISECOND</title>
+<style>
+:root {
+  --bg:#0b0c10;
+  --accent:#aaff55;
+  --panel:#191b22;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:radial-gradient(ellipse at top,#20272a,var(--bg) 60%);
+  color:white;
+  font-family:Arial,sans-serif;
+  min-height:100dvh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+.app {
+  width:92%;
+  max-width:440px;
+  padding:25px 0;
+}
+.hidden { display:none !important; }
+.top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#999;
+  font-size:12px;
+  letter-spacing:2px;
+}
+.logo {
+  font-size:76px;
+  font-weight:900;
+  letter-spacing:-5px;
+  color:var(--accent);
+  margin:35px 0 0;
+  text-shadow:0 0 40px #aaff5533;
+}
+h1 {
+  font-size:25px;
+  letter-spacing:3px;
+  margin:12px 0;
+}
+.subtitle {
+  font-size:11px;
+  letter-spacing:3px;
+  color:#999;
+  margin-bottom:35px;
+}
+button {
+  font:inherit;
+  cursor:pointer;
+  border:none;
+  touch-action:manipulation;
+}
+button:active { transform:scale(.98); }
+.mode {
+  width:100%;
+  padding:22px;
+  margin-bottom:12px;
+  border:1px solid var(--mode);
+  border-radius:15px;
+  background:#15171d;
+  color:var(--mode);
+  text-align:left;
+  transition:background .2s;
+}
+.mode:hover { background:#252830; }
+.mode strong {
+  font-size:20px;
+  letter-spacing:2px;
+}
+.mode small {
+  display:block;
+  color:#aaa;
+  font-size:11px;
+  letter-spacing:1px;
+  margin-top:7px;
+}
+.classic { --mode:#aaff55; }
+.survival { --mode:#ff6262; }
+.precision { --mode:#aa88ff; }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:24px 0;
+}
+.stat {
+  background:var(--panel);
+  padding:16px 5px;
+  border-radius:12px;
+}
+.stat span {
+  font-size:10px;
+  color:#999;
+  letter-spacing:1px;
+}
+.stat b {
+  display:block;
+  margin-top:8px;
+  font-size:21px;
+}
+.secondary {
+  color:#aaa;
+  background:var(--panel);
+  border-radius:8px;
+  padding:12px;
+  font-size:12px;
+}
+.header {
+  display:flex;
+  justify-content:space-between;
+  margin:32px 0 15px;
+}
+#hearts { color:#ff6262; }
+.track {
+  height:5px;
+  border-radius:10px;
+  background:#30323a;
+  overflow:hidden;
+}
+#bar {
+  height:100%;
+  background:var(--accent);
+  width:0;
+  transition:width .3s;
+}
+.circle {
+  width:240px;
+  height:240px;
+  border-radius:50%;
+  border:3px solid var(--accent);
+  margin:30px auto 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  box-shadow:0 0 40px #aaff5515;
+}
+#time {
+  font-size:54px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+#result {
+  color:var(--accent);
+  font-size:13px;
+  margin-top:10px;
+}
+#rank {
+  font-size:27px;
+  font-weight:900;
+  min-height:35px;
+}
+#message {
+  font-size:12px;
+  color:#aaa;
+  min-height:22px;
+}
+.primary {
+  width:100%;
+  padding:22px;
+  font-weight:900;
+  font-size:19px;
+  background:var(--accent);
+  color:#101014;
+  border-radius:13px;
+}
+.actions {
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:15px;
+}
+.success { animation:pulse .4s; }
+.fail { animation:shake .35s; }
+@keyframes pulse {
+  50% { transform:scale(1.06); }
+}
+@keyframes shake {
+  25% { transform:translateX(-8px); }
+  75% { transform:translateX(8px); }
+}
+</style>
+</head>
+<body>
+<main class="app">
+
+<section id="menu">
+  <div class="top">
+    <span>OMS / V.03</span>
+    <button class="secondary" id="sound">SOUND ON</button>
+  </div>
+
+  <div class="logo">0.001</div>
+  <h1>ONE MILLISECOND</h1>
+  <div class="subtitle">TIME IS YOUR ENEMY.</div>
+
+  <button class="mode classic" data-mode="classic">
+    <strong>CLASSIC</strong>
+    <small>10 LEVELS · 3 LIVES</small>
+  </button>
+
+  <button class="mode survival" data-mode="survival">
+    <strong>SURVIVAL</strong>
+    <small>ONE MISTAKE. GAME OVER.</small>
+  </button>
+
+  <button class="mode precision" data-mode="precision">
+    <strong>PRECISION</strong>
+    <small>CHASE THE PERFECT ZERO.</small>
+  </button>
+
+  <div class="stats">
+    <div class="stat">
+      <span>BEST ERROR</span>
+      <b id="menuBest">--</b>
+    </div>
+    <div class="stat">
+      <span>BEST LEVEL</span>
+      <b id="menuLevel">0</b>
+    </div>
+    <div class="stat">
+      <span>BEST SURVIVAL</span>
+      <b id="menuSurvival">0</b>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="top">
+    <button class="secondary" id="back">← MENU</button>
+    <span id="modeName">CLASSIC</span>
+  </div>
+
+  <div class="header">
+    <strong id="level">LEVEL 01</strong>
+    <span id="hearts">♥ ♥ ♥</span>
+  </div>
+
+  <div class="track"><div id="bar"></div></div>
+
+  <div class="circle" id="circle">
+    <div id="time">1.000</div>
+    <div id="result">TARGET TIME</div>
+  </div>
+
+  <div id="rank">READY?</div>
+  <div id="message"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <span>SCORE</span>
+      <b id="score">0</b>
+    </div>
+    <div class="stat">
+      <span>BEST</span>
+      <b id="best">--</b>
+    </div>
+    <div class="stat">
+      <span>COMBO</span>
+      <b id="combo">0</b>
+    </div>
+  </div>
+
+  <button class="primary" id="play">START</button>
+  <div class="actions">
+    <button class="secondary" id="share" disabled>
+      SHARE RESULT
+    </button>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const limits = [
+  300,250,200,150,100,75,50,25,10,1
+];
+
+const colors = {
+  classic:"#aaff55",
+  survival:"#ff6262",
+  precision:"#aa88ff"
+};
+
+function load(key,fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key,value) {
+  try {
+    localStorage.setItem(key,JSON.stringify(value));
+  } catch {}
+}
+
+let best = load("om_best",null);
+let bestLevel = load("om_level",0);
+let bestSurvival = load("om_survival",0);
+let sound = load("om_sound",true);
+
+let mode = "classic";
+let level = 0;
+let lives = 3;
+let score = 0;
+let combo = 0;
+let target = 1000;
+let errorLimit = 300;
+let started = 0;
+let state = "menu";
+let lastResult = "";
+let audio;
+
+function tone(frequency,duration=.15,delay=0) {
+  if (!sound) return;
+  try {
+    audio = audio || new AudioContext();
+    if (audio.state === "suspended") {
+      audio.resume().catch(()=>{});
+    }
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    const now = audio.currentTime + delay;
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(.065,now);
+    gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.start(now);
+    osc.stop(now+duration);
+  } catch {}
+}
+
+function menuStats() {
+  $("menuBest").textContent =
+    best === null ? "--" : best+" ms";
+  $("menuLevel").textContent = bestLevel;
+  $("menuSurvival").textContent = bestSurvival;
+  $("sound").textContent = sound ? "SOUND ON" : "SOUND OFF";
+}
+
+function showMenu() {
+  state = "menu";
+  $("game").classList.add("hidden");
+  $("menu").classList.remove("hidden");
+  menuStats();
+}
+
+function update() {
+  $("level").textContent =
+    mode === "precision"
+    ? "ATTEMPT "+(level+1)
+    : "LEVEL "+String(level+1).padStart(2,"0");
+
+  if (mode === "precision") {
+    $("hearts").textContent = "∞";
+  } else {
+    $("hearts").textContent =
+      "♥ ".repeat(lives) +
+      "♡ ".repeat((mode === "classic" ? 3:1)-lives);
+  }
+
+  $("bar").style.width =
+    mode === "classic"
+    ? Math.min(level*10,100)+"%"
+    : "0%";
+
+  $("score").textContent = score;
+  $("combo").textContent = combo+"x";
+  $("best").textContent =
+    best === null ? "--" : best+" ms";
+}
+
+function prepare() {
+  if (mode === "survival") {
+    const targets = [500,750,1000,1250,1500,2000,2500];
+    target = targets[Math.floor(Math.random()*targets.length)];
+    errorLimit = Math.max(20,250-level*20);
+  } else {
+    target = 1000;
+    errorLimit = mode === "classic" ? limits[level] : 0;
+  }
+}
+
+function startMode(selected) {
+  mode = selected;
+  level = 0;
+  lives = mode === "classic" ? 3 : mode === "survival" ? 1 : 0;
+  score = 0;
+  combo = 0;
+  state = "ready";
+  lastResult = "";
+
+  document.documentElement.style.setProperty("--accent",colors[mode]);
+
+  $("menu").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("modeName").textContent = mode.toUpperCase();
+
+  prepare();
+
+  $("time").textContent = (target/1000).toFixed(3);
+  $("rank").textContent = "READY?";
+  $("rank").style.color = "white";
+  $("result").textContent = "TARGET TIME";
+  $("message").textContent =
+    mode === "precision"
+    ? "AIM FOR ZERO ERROR"
+    : "ALLOWED ERROR: ±"+errorLimit+" ms";
+
+  $("circle").style.borderColor = colors[mode];
+  $("play").textContent = "START";
+  $("share").disabled = true;
+  update();
+}
+
+function rankFor(error) {
+  if (error===0) return "PERFECT ZERO";
+  if (error<=1) return "GOD MODE";
+  if (error<=5) return "NOT HUMAN";
+  if (error<=20) return "MACHINE";
+  if (error<=50) return "ELITE";
+  if (error<=100) return "HUMAN";
+  if (error<=250) return "SLEEPY";
+  return "POTATO";
+}
+
+function animate(name) {
+  $("circle").classList.remove("success","fail");
+  void $("circle").offsetWidth;
+  $("circle").classList.add(name);
+}
+
+function play() {
+  if (state==="menu") return;
+
+  if (state==="over") {
+    startMode(mode);
+    return;
+  }
+
+  if (state==="ready") {
+    state="running";
+    $("time").textContent="?.???";
+    $("result").textContent="TRUST YOUR BRAIN";
+    $("rank").textContent="";
+    $("message").textContent=
+      "TARGET: "+(target/1000).toFixed(3)+" s";
+    $("play").textContent="STOP";
+    $("share").disabled=true;
+    $("circle").style.borderColor=colors[mode];
+    started=performance.now();
+    return;
+  }
+
+  if (state!=="running") return;
+
+  const elapsed=performance.now()-started;
+  const playedTarget=target;
+  const signed=Math.round(elapsed-playedTarget);
+  const error=Math.abs(signed);
+
+  $("time").textContent=(elapsed/1000).toFixed(3);
+  $("result").textContent=(signed>0?"+":"")+signed+" ms";
+  $("rank").textContent=rankFor(error);
+
+  const newBest=best===null || error<best;
+
+  if (newBest) {
+    best=error;
+    save("om_best",best);
+  }
+
+  const passed=mode==="precision" || error<=errorLimit;
+
+  if (passed) {
+    combo++;
+    score+=Math.max(0,1000-error)*combo;
+    level++;
+
+    $("rank").style.color=colors[mode];
+    animate("success");
+    tone(600);
+    tone(900,.2,.12);
+
+    if (mode==="classic" && level>bestLevel) {
+      bestLevel=level;
+      save("om_level",bestLevel);
+    }
+
+    if (mode==="survival" && level>bestSurvival) {
+      bestSurvival=level;
+      save("om_survival",bestSurvival);
+    }
+
+    if (mode==="classic" && level===10) {
+      state="over";
+      $("rank").textContent="YOU BEAT TIME";
+      $("message").textContent="ALL LEVELS COMPLETED";
+      $("play").textContent="PLAY AGAIN";
+    } else {
+      prepare();
+      state="ready";
+
+      const next =
+        "NEXT TARGET: "+(target/1000).toFixed(3)+" s"+
+        (mode==="precision"?"":" · ±"+errorLimit+" ms");
+
+      $("message").textContent=
+        (newBest?"NEW RECORD! ":"")+next;
+
+      $("play").textContent=
+        mode==="precision"?"TRY AGAIN":"NEXT LEVEL";
+    }
+
+  } else {
+    lives--;
+    combo=0;
+    $("rank").style.color="#ff6262";
+    $("circle").style.borderColor="#ff6262";
+    animate("fail");
+    tone(150,.3);
+
+    if (lives===0) {
+      state="over";
+      $("rank").textContent="GAME OVER";
+      $("message").textContent="FINAL SCORE: "+score;
+      $("play").textContent="PLAY AGAIN";
+    } else {
+      state="ready";
+      $("message").textContent=lives+" LIVES LEFT";
+      $("play").textContent="TRY AGAIN";
+    }
+  }
+
+  lastResult=
+    "ONE MILLISECOND\n"+
+    mode.toUpperCase()+" MODE\n"+
+    "Target: "+(playedTarget/1000).toFixed(3)+" s\n"+
+    "My time: "+(elapsed/1000).toFixed(3)+" s\n"+
+    "Error: "+error+" ms\n"+
+    rankFor(error)+"\nCan you beat me?";
+
+  $("share").disabled=false;
+  update();
+}
+
+document.querySelectorAll("[data-mode]").forEach(button=>{
+  button.onclick=()=>startMode(button.dataset.mode);
+});
+
+$("play").onclick=play;
+$("back").onclick=showMenu;
+
+$("sound").onclick=()=>{
+  sound=!sound;
+  save("om_sound",sound);
+  menuStats();
+};
+
+$("share").onclick=async()=>{
+  if (!lastResult) return;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title:"ONE MILLISECOND",
+        text:lastResult
+      });
+      return;
+    } catch(e) {
+      if (e.name==="AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(lastResult);
+    $("share").textContent="COPIED!";
+    setTimeout(()=>{
+      $("share").textContent="SHARE RESULT";
+    },1200);
+  } catch {
+    window.prompt("Copy your result:",lastResult);
+  }
+};
+
+document.addEventListener("keydown",event=>{
+  if (event.code==="Space" && state!=="menu") {
+    event.preventDefault();
+    if (!event.repeat) play();
+  }
+});
+
+menuStats();
+</script>
+</body>
+</html>
