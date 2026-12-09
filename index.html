@@ -201,6 +201,7 @@ function gtag() {
 }
 
 function enableAnalytics() {
+ window["ga-disable-G-78GHNG51J7"] = false;
   if (window.analyticsEnabled) return;
   window.analyticsEnabled = true;
 
@@ -228,7 +229,7 @@ try {
 
 <section id="menu">
   <div class="top">
-    <span>OMS / V.03</span>
+    <span>OMS / V.04</span>
     <button class="secondary" id="sound">SOUND ON</button>
   </div>
 
@@ -604,7 +605,7 @@ if (window.analyticsEnabled) {
     "Target: "+(playedTarget/1000).toFixed(3)+" s\n"+
     "My time: "+(elapsed/1000).toFixed(3)+" s\n"+
     "Error: "+error+" ms\n"+
-    rankFor(error)+"\nCan you beat me?";
+  rankFor(error)+"\nCan you beat me?\nhttps://atlasmito.github.io/one-millisecond/";
 
   $("share").disabled=false;
  $("downloadCard").disabled=false;
@@ -678,7 +679,12 @@ $("downloadCard").onclick = () => {
 
   ctx.fillStyle = "#aaaaaa";
   ctx.font = "34px Arial";
-  ctx.fillText("MY TIME",540,710);
+  const targetText = lastResult.match(/Target: ([\d.]+ s)/);
+ctx.fillText(
+  "TARGET: " + (targetText ? targetText[1] : "1.000 s"),
+  540,650
+);
+ctx.fillText("MY TIME",540,710);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 145px Arial";
@@ -811,6 +817,53 @@ color:#999;
 font-size:11px;
 ">Privacy settings</button>
 
+<button onclick="document.getElementById('privacyPolicy').showModal()"
+style="position:fixed;bottom:2px;left:8px;
+background:transparent;color:#999;font-size:11px;">
+Privacy Policy
+</button>
+
+<dialog id="privacyPolicy" style="
+background:#202229;
+color:white;
+border:1px solid #555;
+border-radius:15px;
+padding:25px;
+width:90%;
+max-width:500px;
+text-align:left;">
+
+<h2>Privacy Policy</h2>
+
+<p>ONE MILLISECOND is a free browser game.</p>
+
+<p>Game scores, sound preferences and privacy
+choices are stored locally in your browser.</p>
+
+<p>With your permission, Google Analytics collects
+usage information, including game modes,
+attempts, scores, device information and
+approximate location.</p>
+
+<p>Analytics is optional. You can change your
+choice at any time using Privacy settings.</p>
+
+<p>Learn more:
+<a href="https://policies.google.com/privacy"
+target="_blank" rel="noopener noreferrer"
+style="color:#aaff55;">
+Google Privacy Policy
+</a>
+</p>
+
+<button onclick="document.getElementById('privacyPolicy').close()"
+style="background:#aaff55;color:black;
+padding:12px 25px;border-radius:8px;">
+CLOSE
+</button>
+
+</dialog>
+
 <script>
 function setConsent(value) {
   try {
@@ -823,7 +876,25 @@ function setConsent(value) {
     enableAnalytics();
   } else {
     window["ga-disable-G-78GHNG51J7"] = true;
-    if (window.analyticsEnabled) location.reload();
+    const wasEnabled = window.analyticsEnabled;
+window.analyticsEnabled = false;
+
+document.cookie.split(";").forEach(cookie => {
+  const name = cookie.split("=")[0].trim();
+
+  if (name === "_ga" || name.startsWith("_ga_")) {
+    for (const path of ["/", "/one-millisecond/"]) {
+      document.cookie = name +
+        "=; Max-Age=0; path=" + path;
+
+      document.cookie = name +
+        "=; Max-Age=0; path=" + path +
+        "; domain=" + location.hostname;
+    }
+  }
+});
+
+if (wasEnabled) location.reload();
   }
 }
 
