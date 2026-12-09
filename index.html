@@ -429,6 +429,11 @@ function prepare() {
 }
 
 function startMode(selected) {
+  if (window.analyticsEnabled) {
+    gtag("event", "game_start", {
+      game_mode: selected
+    });
+  }
   mode = selected;
   level = 0;
   lives = mode === "classic" ? 3 : mode === "survival" ? 1 : 0;
@@ -518,7 +523,15 @@ function play() {
   }
 
   const passed=mode==="precision" || error<=errorLimit;
-
+if (window.analyticsEnabled) {
+  gtag("event", "game_attempt", {
+    game_mode: mode,
+    game_level: level + 1,
+    error_ms: error,
+    target_ms: playedTarget,
+    success: passed ? 1 : 0
+  });
+}
   if (passed) {
     combo++;
     score+=Math.max(0,1000-error)*combo;
@@ -606,7 +619,11 @@ $("sound").onclick=()=>{
 
 $("share").onclick=async()=>{
   if (!lastResult) return;
-
+if (window.analyticsEnabled) {
+  gtag("event", "share_click", {
+    game_mode: mode
+  });
+}
   if (navigator.share) {
     try {
       await navigator.share({
