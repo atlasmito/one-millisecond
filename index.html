@@ -192,6 +192,36 @@ button:active { transform:scale(.98); }
   75% { transform:translateX(8px); }
 }
 </style>
+
+<script>
+window.dataLayer = window.dataLayer || [];
+
+function gtag() {
+  dataLayer.push(arguments);
+}
+
+function enableAnalytics() {
+  if (window.analyticsEnabled) return;
+  window.analyticsEnabled = true;
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://www.googletagmanager.com/gtag/js?id=G-78GHNG51J7";
+  document.head.appendChild(script);
+
+  gtag("js", new Date());
+  gtag("config", "G-78GHNG51J7", {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false
+  });
+}
+
+try {
+  if (localStorage.getItem("oms_consent") === "yes") {
+    enableAnalytics();
+  }
+} catch(e) {}
+</script>
 </head>
 <body>
 <main class="app">
@@ -608,6 +638,78 @@ document.addEventListener("keydown",event=>{
 });
 
 menuStats();
+</script>
+
+<div id="consentBox" style="
+position:fixed;
+bottom:15px;
+left:15px;
+right:15px;
+max-width:500px;
+margin:auto;
+background:#202229;
+color:white;
+padding:20px;
+border:1px solid #555;
+border-radius:12px;
+z-index:9999;
+display:none;
+font-family:Arial;
+font-size:13px;
+">
+<p>We use optional Google Analytics cookies to understand how people use this game. You can play without accepting.</p>
+
+<button onclick="setConsent('yes')" style="
+background:#aaff55;
+color:black;
+padding:12px;
+border-radius:8px;
+">ACCEPT</button>
+
+<button onclick="setConsent('no')" style="
+background:#444;
+color:white;
+padding:12px;
+border-radius:8px;
+">DECLINE</button>
+</div>
+
+<button onclick="changeConsent()" style="
+position:fixed;
+bottom:2px;
+right:8px;
+background:transparent;
+color:#999;
+font-size:11px;
+">Privacy settings</button>
+
+<script>
+function setConsent(value) {
+  try {
+    localStorage.setItem("oms_consent", value);
+  } catch(e) {}
+
+  document.getElementById("consentBox").style.display = "none";
+
+  if (value === "yes") {
+    enableAnalytics();
+  } else {
+    window["ga-disable-G-78GHNG51J7"] = true;
+    if (window.analyticsEnabled) location.reload();
+  }
+}
+
+function changeConsent() {
+  document.getElementById("consentBox").style.display = "block";
+}
+
+try {
+  if (!localStorage.getItem("oms_consent")) {
+    changeConsent();
+  }
+} catch(e) {
+  changeConsent();
+}
 </script>
 </body>
 </html>
